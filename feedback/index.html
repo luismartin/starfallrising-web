@@ -8,8 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icon-512.png">
 <style>
-  /* The game's own fonts, served from here: no third party sees who opens
-     this page. */
+  /* The game's own fonts, served from here. */
   @font-face { font-family: Bungee; src: url(../fonts/Bungee-Regular.ttf); font-display: swap; }
   @font-face { font-family: 'Press Start 2P'; src: url(../fonts/PressStart2P-Regular.ttf); font-display: swap; }
   @font-face { font-family: Rubik; src: url(../fonts/Rubik-Variable.ttf); font-weight: 300 900; font-display: swap; }
@@ -118,12 +117,15 @@
         <label for="website">Website</label>
         <input id="website" tabindex="-1" autocomplete="off">
       </div>
+      <!-- Cloudflare Turnstile goes here once TURNSTILE_SITE_KEY is set. -->
+      <div class="field" id="captcha" hidden></div>
       <button id="send" data-t="send"></button>
       <p class="status" id="status" role="status"></p>
     </form>
   </section>
 
   <p class="hint" data-t="privacy"></p>
+  <p class="hint" id="captcha-note" data-t="captchaNote" hidden></p>
   <noscript><p>This form needs JavaScript.</p></noscript>
   <footer>© 2026 Starfall Rising</footer>
 </main>
@@ -132,6 +134,10 @@
   // luismartin/starfallrising-web. The inbox is a setting there and must never
   // appear on this page.
   var ENDPOINT = 'https://starfallrising-feedback.netlify.app/api/feedback';
+
+  // Public key of the Cloudflare Turnstile widget. Empty: no captcha, and
+  // nothing is asked of Cloudflare. How to turn it on: docs/play-console.md §9.
+  var TURNSTILE_SITE_KEY = '';
 
   var T = {
     en: {
@@ -142,7 +148,10 @@
       device: 'Phone and game version', email: 'Your email', emailHint: 'Only if you want a reply.',
       privacy: 'What you write reaches the developer by email, through Netlify and Resend. It is used only to improve the game and to reply to you.',
       sending: 'Sending…', sent: 'Sent. Thank you!', empty: 'Write a message first.', badEmail: 'That email does not look right. Fix it or leave it empty.',
-      limited: 'Too many messages in a row. Wait a minute and try again.', failed: 'It could not be sent. Your text is still here: try again in a moment.'
+      limited: 'Too many messages in a row. Wait an hour and try again.',
+      verify: 'We couldn’t check that you’re not a bot. Wait a few seconds and press Send again.',
+      captchaNote: 'This page uses Cloudflare Turnstile to keep bots out: Cloudflare receives your IP address and technical details of your browser.',
+      failed: 'It could not be sent. Your text is still here: try again in a moment.'
     },
     es: {
       title: 'Comentarios', optional: '(opcional)', send: 'Enviar',
@@ -152,7 +161,10 @@
       device: 'Móvil y versión del juego', email: 'Tu email', emailHint: 'Solo si quieres que te respondamos.',
       privacy: 'Lo que escribas le llega al desarrollador por email, a través de Netlify y Resend. Solo se usa para mejorar el juego y responderte.',
       sending: 'Enviando…', sent: 'Enviado. ¡Gracias!', empty: 'Escribe antes un mensaje.', badEmail: 'Ese email no parece correcto. Corrígelo o déjalo vacío.',
-      limited: 'Demasiados mensajes seguidos. Espera un minuto y vuelve a intentarlo.', failed: 'No se ha podido enviar. Tu texto sigue aquí: inténtalo de nuevo en un momento.'
+      limited: 'Demasiados mensajes seguidos. Espera una hora y vuelve a intentarlo.',
+      verify: 'No hemos podido comprobar que no eres un bot. Espera unos segundos y vuelve a pulsar Enviar.',
+      captchaNote: 'Esta página usa Cloudflare Turnstile para frenar a los bots: Cloudflare recibe tu dirección IP y datos técnicos de tu navegador.',
+      failed: 'No se ha podido enviar. Tu texto sigue aquí: inténtalo de nuevo en un momento.'
     },
     de: {
       title: 'Feedback', optional: '(optional)', send: 'Senden',
@@ -162,7 +174,10 @@
       device: 'Handy und Spielversion', email: 'Deine E-Mail', emailHint: 'Nur, wenn du eine Antwort möchtest.',
       privacy: 'Deine Nachricht erreicht den Entwickler per E-Mail über Netlify und Resend. Sie wird nur genutzt, um das Spiel zu verbessern und dir zu antworten.',
       sending: 'Wird gesendet…', sent: 'Gesendet. Vielen Dank!', empty: 'Schreib zuerst eine Nachricht.', badEmail: 'Diese E-Mail scheint nicht zu stimmen. Korrigiere sie oder lass das Feld leer.',
-      limited: 'Zu viele Nachrichten hintereinander. Warte eine Minute und versuch es noch einmal.', failed: 'Senden fehlgeschlagen. Dein Text ist noch da: Versuch es gleich noch einmal.'
+      limited: 'Zu viele Nachrichten hintereinander. Warte eine Stunde und versuch es noch einmal.',
+      verify: 'Wir konnten nicht prüfen, dass du kein Bot bist. Warte ein paar Sekunden und tippe noch einmal auf Senden.',
+      captchaNote: 'Diese Seite nutzt Cloudflare Turnstile gegen Bots: Cloudflare erhält deine IP-Adresse und technische Daten deines Browsers.',
+      failed: 'Senden fehlgeschlagen. Dein Text ist noch da: Versuch es gleich noch einmal.'
     },
     fr: {
       title: 'Commentaires', optional: '(facultatif)', send: 'Envoyer',
@@ -172,7 +187,10 @@
       device: 'Téléphone et version du jeu', email: 'Ton e-mail', emailHint: 'Seulement si tu veux une réponse.',
       privacy: 'Ton message arrive au développeur par e-mail, via Netlify et Resend. Il sert uniquement à améliorer le jeu et à te répondre.',
       sending: 'Envoi…', sent: 'Envoyé. Merci !', empty: 'Écris d’abord un message.', badEmail: 'Cet e-mail ne semble pas correct. Corrige-le ou laisse le champ vide.',
-      limited: 'Trop de messages d’affilée. Attends une minute et réessaie.', failed: 'L’envoi a échoué. Ton texte est toujours là : réessaie dans un instant.'
+      limited: 'Trop de messages d’affilée. Attends une heure et réessaie.',
+      verify: 'Nous n’avons pas pu vérifier que tu n’es pas un robot. Attends quelques secondes et appuie de nouveau sur Envoyer.',
+      captchaNote: 'Cette page utilise Cloudflare Turnstile contre les robots : Cloudflare reçoit ton adresse IP et des données techniques de ton navigateur.',
+      failed: 'L’envoi a échoué. Ton texte est toujours là : réessaie dans un instant.'
     },
     pt: {
       title: 'Comentários', optional: '(opcional)', send: 'Enviar',
@@ -182,7 +200,10 @@
       device: 'Celular e versão do jogo', email: 'Seu e-mail', emailHint: 'Só se quiser uma resposta.',
       privacy: 'O que você escreve chega ao desenvolvedor por e-mail, através da Netlify e da Resend. Só é usado para melhorar o jogo e responder a você.',
       sending: 'Enviando…', sent: 'Enviado. Obrigado!', empty: 'Escreva uma mensagem primeiro.', badEmail: 'Esse e-mail não parece correto. Corrija ou deixe em branco.',
-      limited: 'Muitas mensagens seguidas. Espere um minuto e tente de novo.', failed: 'Não foi possível enviar. Seu texto continua aqui: tente de novo em instantes.'
+      limited: 'Muitas mensagens seguidas. Espere uma hora e tente de novo.',
+      verify: 'Não conseguimos verificar que você não é um robô. Espere alguns segundos e toque em Enviar de novo.',
+      captchaNote: 'Esta página usa o Cloudflare Turnstile para barrar robôs: a Cloudflare recebe seu endereço IP e dados técnicos do seu navegador.',
+      failed: 'Não foi possível enviar. Seu texto continua aqui: tente de novo em instantes.'
     },
     ru: {
       title: 'Отзывы', optional: '(необязательно)', send: 'Отправить',
@@ -192,7 +213,10 @@
       device: 'Телефон и версия игры', email: 'Ваш email', emailHint: 'Только если вы хотите получить ответ.',
       privacy: 'Сообщение придёт разработчику по электронной почте через Netlify и Resend. Оно используется только для улучшения игры и ответа вам.',
       sending: 'Отправка…', sent: 'Отправлено. Спасибо!', empty: 'Сначала напишите сообщение.', badEmail: 'Похоже, в адресе ошибка. Исправьте его или оставьте поле пустым.',
-      limited: 'Слишком много сообщений подряд. Подождите минуту и попробуйте снова.', failed: 'Не удалось отправить. Ваш текст сохранён на странице: попробуйте ещё раз чуть позже.'
+      limited: 'Слишком много сообщений подряд. Подождите час и попробуйте снова.',
+      verify: 'Не удалось проверить, что вы не бот. Подождите несколько секунд и нажмите «Отправить» ещё раз.',
+      captchaNote: 'Эта страница использует Cloudflare Turnstile для защиты от ботов: Cloudflare получает ваш IP-адрес и технические данные браузера.',
+      failed: 'Не удалось отправить. Ваш текст сохранён на странице: попробуйте ещё раз чуть позже.'
     },
     zh: {
       title: '反馈', optional: '（选填）', send: '发送',
@@ -202,7 +226,10 @@
       device: '手机型号和游戏版本', email: '你的邮箱', emailHint: '仅在你希望收到回复时填写。',
       privacy: '你填写的内容会通过 Netlify 和 Resend 以邮件形式发送给开发者，仅用于改进游戏和回复你。',
       sending: '正在发送…', sent: '已发送，谢谢！', empty: '请先填写留言。', badEmail: '邮箱格式似乎不正确，请修改或留空。',
-      limited: '连续发送的消息过多，请等一分钟再试。', failed: '发送失败。你的内容还在这里，请稍后再试。'
+      limited: '连续发送的消息过多，请等一小时再试。',
+      verify: '我们无法确认你不是机器人。请等几秒钟，然后再次点击“发送”。',
+      captchaNote: '本页面使用 Cloudflare Turnstile 防范机器人：Cloudflare 会收到你的 IP 地址和浏览器的技术信息。',
+      failed: '发送失败。你的内容还在这里，请稍后再试。'
     },
     ja: {
       title: 'フィードバック', optional: '（任意）', send: '送信',
@@ -212,7 +239,10 @@
       device: '機種とゲームのバージョン', email: 'メールアドレス', emailHint: '返信が必要な場合のみ入力してください。',
       privacy: '入力内容は Netlify と Resend を通じて開発者にメールで届きます。ゲームの改善と返信のためだけに使います。',
       sending: '送信中…', sent: '送信しました。ありがとうございます！', empty: '先にメッセージを入力してください。', badEmail: 'メールアドレスが正しくないようです。修正するか、空欄にしてください。',
-      limited: '続けて送信しすぎています。1分待ってからもう一度お試しください。', failed: '送信できませんでした。入力内容は残っています。少し待ってからもう一度お試しください。'
+      limited: '続けて送信しすぎています。1時間待ってからもう一度お試しください。',
+      verify: 'ボットではないことを確認できませんでした。数秒待ってから、もう一度「送信」を押してください。',
+      captchaNote: 'このページではボット対策に Cloudflare Turnstile を使っています。Cloudflare は IP アドレスとブラウザの技術情報を受け取ります。',
+      failed: '送信できませんでした。入力内容は残っています。少し待ってからもう一度お試しください。'
     },
     ko: {
       title: '피드백', optional: '(선택)', send: '보내기',
@@ -222,12 +252,15 @@
       device: '휴대폰 기종과 게임 버전', email: '이메일', emailHint: '답장을 원하실 때만 입력하세요.',
       privacy: '작성하신 내용은 Netlify와 Resend를 통해 개발자에게 이메일로 전달되며, 게임 개선과 답장에만 사용됩니다.',
       sending: '보내는 중…', sent: '보냈습니다. 감사합니다!', empty: '메시지를 먼저 입력해 주세요.', badEmail: '이메일 주소가 올바르지 않은 것 같습니다. 고치거나 비워 두세요.',
-      limited: '연속으로 너무 많이 보냈습니다. 1분 뒤에 다시 시도해 주세요.', failed: '보내지 못했습니다. 작성한 내용은 그대로 있으니 잠시 후 다시 시도해 주세요.'
+      limited: '연속으로 너무 많이 보냈습니다. 1시간 뒤에 다시 시도해 주세요.',
+      verify: '봇이 아닌지 확인하지 못했습니다. 몇 초 기다린 뒤 보내기를 다시 눌러 주세요.',
+      captchaNote: '이 페이지는 봇을 막기 위해 Cloudflare Turnstile을 사용합니다. Cloudflare는 IP 주소와 브라우저의 기술 정보를 받습니다.',
+      failed: '보내지 못했습니다. 작성한 내용은 그대로 있으니 잠시 후 다시 시도해 주세요.'
     }
   };
 
   // Error codes of the function, to the text that says what to do about them.
-  var ERRORS = { invalid_message: 'empty', invalid_email: 'badEmail', rate_limited: 'limited' };
+  var ERRORS = { invalid_message: 'empty', invalid_email: 'badEmail', rate_limited: 'limited', verification_failed: 'verify' };
 
   var $ = function (id) { return document.getElementById(id); };
   var lang = 'en', shown = null, openedAt = Date.now();
@@ -246,11 +279,40 @@
     $('lang').value = code;
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[code][el.dataset.t]; });
     if (shown) show(shown.kind, shown.key);
+    mountCaptcha();
   }
   function show(kind, key) {
     shown = { kind: kind, key: key };
     $('status').className = 'status ' + kind;
     $('status').textContent = T[lang][key];
+  }
+
+  // The captcha never has the last word: where Cloudflare does not load (some
+  // Spanish carriers block it during football matches) the form still sends,
+  // and the function labels the message instead of losing it.
+  var captcha = null, captchaAsked = false;
+  function mountCaptcha() {
+    if (!TURNSTILE_SITE_KEY || !window.turnstile) return;
+    if (captcha !== null) window.turnstile.remove(captcha);
+    var box = $('captcha');
+    box.hidden = false;
+    captcha = window.turnstile.render(box, {
+      sitekey: TURNSTILE_SITE_KEY,
+      language: { pt: 'pt-BR', zh: 'zh-CN' }[lang] || lang,
+      theme: 'dark',
+      size: box.clientWidth < 300 ? 'compact' : 'flexible'
+    });
+    if (captcha === undefined) captcha = null;
+  }
+  function captchaToken() { return (captcha !== null && window.turnstile.getResponse(captcha)) || ''; }
+  function resetCaptcha() { if (captcha !== null) window.turnstile.reset(captcha); }
+  if (TURNSTILE_SITE_KEY) {
+    $('captcha-note').hidden = false;
+    window.onTurnstileLoad = mountCaptcha;
+    var script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+    script.async = true;
+    document.head.appendChild(script);
   }
 
   $('lang').addEventListener('change', function () { setLang(this.value); });
@@ -261,6 +323,10 @@
     var message = $('message').value.trim(), email = $('email').value.trim();
     if (!message) { show('bad', 'empty'); $('message').focus(); return; }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('bad', 'badEmail'); $('email').focus(); return; }
+    // Asked once; the second press sends anyway, so a widget that hangs traps
+    // nobody.
+    var token = captchaToken();
+    if (captcha !== null && !token && !captchaAsked) { captchaAsked = true; show('bad', 'verify'); return; }
     $('send').disabled = true;
     show('', 'sending');
     // As text/plain, so the browser needs no CORS preflight.
@@ -269,15 +335,15 @@
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         category: $('category').value, message: message, email: email, device: $('device').value.trim(),
-        lang: lang, website: $('website').value, elapsed: Date.now() - openedAt
+        lang: lang, website: $('website').value, turnstileToken: token, elapsed: Date.now() - openedAt
       })
     }).then(function (res) {
       return res.json().then(function (data) {
-        if (res.ok && data.ok) { $('message').value = ''; show('ok', 'sent'); }
+        if (res.ok && data.ok) { $('message').value = ''; captchaAsked = false; show('ok', 'sent'); }
         else show('bad', ERRORS[data.error] || 'failed');
       });
     }).catch(function () { show('bad', 'failed'); })
-      .then(function () { $('send').disabled = false; });
+      .then(function () { resetCaptcha(); $('send').disabled = false; }); // a token is good for one attempt
   });
 </script>
 </body>
