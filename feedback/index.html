@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfall Rising · Feedback</title>
+<meta name="description" content="Send feedback about Starfall Rising: bugs, difficulty and ideas.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon-512.png">
+<style>
+  /* The game's own fonts, served from here: no third party sees who opens
+     this page. */
+  @font-face { font-family: Bungee; src: url(../fonts/Bungee-Regular.ttf); font-display: swap; }
+  @font-face { font-family: 'Press Start 2P'; src: url(../fonts/PressStart2P-Regular.ttf); font-display: swap; }
+  @font-face { font-family: Rubik; src: url(../fonts/Rubik-Variable.ttf); font-weight: 300 900; font-display: swap; }
+  :root {
+    --void: #07051a; --panel: #150f38; --line: #3d2f86;
+    --ink: #f3eeff; --soft: #d9d2ff; --muted: #a79ed6;
+    --sun: #ffd24a; --hot: #ff3f6c; --ice: #6ff3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--void); color: var(--ink);
+    font: 16px/1.6 Rubik, system-ui, sans-serif;
+    background-image: radial-gradient(1px 1px at 20% 30%, #d9d2ff88 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 10%, #6ff3ff88 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 80%, #d9d2ff66 50%, transparent 51%),
+      radial-gradient(1px 1px at 85% 60%, #d9d2ff66 50%, transparent 51%);
+    background-size: 240px 240px;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 16px 64px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  header img { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 14px; }
+  .kicker { font: 10px 'Press Start 2P', monospace; color: var(--ice); letter-spacing: 1px; }
+  h1 { margin: 6px 0 0; font: 400 clamp(26px, 6vw, 38px)/1.1 Bungee, sans-serif; color: var(--sun);
+       text-shadow: 2px 2px 0 var(--hot); }
+  section { background: var(--panel); border-radius: 16px; padding: 18px 22px 22px;
+            box-shadow: inset 0 0 0 2px #2a2160; margin-bottom: 28px; }
+  h2 { font: 400 20px Bungee, sans-serif; color: var(--sun); margin: 22px 0 6px; }
+  p { color: var(--soft); }
+  strong { color: var(--ink); }
+  a { color: var(--sun); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+  /* Bungee has no Cyrillic or CJK: those titles use the text font, bold. */
+  :lang(ru) h1, :lang(zh) h1, :lang(ja) h1, :lang(ko) h1 { font-family: Rubik, system-ui, sans-serif; font-weight: 800; }
+  .top { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+  .field { margin: 0 0 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { color: var(--muted); font-weight: 400; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { width: 100%; color: var(--ink); background: var(--void); border: 2px solid var(--line);
+    border-radius: 12px; padding: 11px 12px; }
+  .top select { width: auto; padding: 6px 10px; }
+  textarea { min-height: 170px; resize: vertical; }
+  :focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-weight: 800; cursor: pointer;
+    color: var(--void); background: var(--sun); }
+  button:disabled { opacity: .55; cursor: default; }
+  .status { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; color: var(--ink); }
+  .status:empty { display: none; }
+  .status.ok { box-shadow: inset 0 0 0 2px var(--ice); }
+  .status.bad { box-shadow: inset 0 0 0 2px var(--hot); }
+  .hp { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="pt">Português</option>
+      <option value="ru">Русский</option>
+      <option value="zh">简体中文</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+    </select>
+  </div>
+  <header>
+    <img src="../icon-512.png" alt="">
+    <div>
+      <div class="kicker">STARFALL RISING</div>
+      <h1 data-t="title">Feedback</h1>
+    </div>
+  </header>
+  <p data-t="intro"></p>
+
+  <section>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="category" data-t="category"></label>
+        <select id="category">
+          <option value="bug" data-t="bug"></option>
+          <option value="difficulty" data-t="difficulty"></option>
+          <option value="idea" data-t="idea"></option>
+          <option value="other" data-t="other"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="message" data-t="message"></label>
+        <textarea id="message" maxlength="5000" aria-describedby="message-hint"></textarea>
+        <p class="hint" id="message-hint" data-t="messageHint"></p>
+      </div>
+      <div class="field">
+        <label for="device"><span data-t="device"></span> <span class="opt" data-t="optional"></span></label>
+        <input id="device" maxlength="200" autocomplete="off" placeholder="Pixel 8, Android 16, v0.16.1">
+      </div>
+      <div class="field">
+        <label for="email"><span data-t="email"></span> <span class="opt" data-t="optional"></span></label>
+        <input id="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-hint">
+        <p class="hint" id="email-hint" data-t="emailHint"></p>
+      </div>
+      <!-- Honeypot: people never see it; bots fill it in. -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button id="send" data-t="send"></button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </section>
+
+  <p class="hint" data-t="privacy"></p>
+  <noscript><p>This form needs JavaScript.</p></noscript>
+  <footer>© 2026 Starfall Rising</footer>
+</main>
+<script>
+  // The function that emails the message: netlify/functions/feedback.mjs in
+  // luismartin/starfallrising-web. The inbox is a setting there and must never
+  // appear on this page.
+  var ENDPOINT = 'https://starfallrising-feedback.netlify.app/api/feedback';
+
+  var T = {
+    en: {
+      title: 'Feedback', optional: '(optional)', send: 'Send',
+      intro: 'Thanks for testing Starfall Rising! Tell us what broke, what felt too hard or too easy, and what you would change.',
+      category: 'What is it about?', bug: 'Something is broken', difficulty: 'Difficulty', idea: 'An idea', other: 'Something else',
+      message: 'Your message', messageHint: 'For a bug: what were you doing, and what happened? Any language is fine.',
+      device: 'Phone and game version', email: 'Your email', emailHint: 'Only if you want a reply.',
+      privacy: 'What you write reaches the developer by email, through Netlify and Resend. It is used only to improve the game and to reply to you.',
+      sending: 'Sending…', sent: 'Sent. Thank you!', empty: 'Write a message first.', badEmail: 'That email does not look right. Fix it or leave it empty.',
+      limited: 'Too many messages in a row. Wait a minute and try again.', failed: 'It could not be sent. Your text is still here: try again in a moment.'
+    },
+    es: {
+      title: 'Comentarios', optional: '(opcional)', send: 'Enviar',
+      intro: '¡Gracias por probar Starfall Rising! Cuéntanos qué ha fallado, qué te ha parecido demasiado difícil o fácil y qué cambiarías.',
+      category: '¿Sobre qué es?', bug: 'Algo no funciona', difficulty: 'Dificultad', idea: 'Una idea', other: 'Otra cosa',
+      message: 'Tu mensaje', messageHint: 'Si es un fallo: ¿qué estabas haciendo y qué pasó? Puedes escribir en cualquier idioma.',
+      device: 'Móvil y versión del juego', email: 'Tu email', emailHint: 'Solo si quieres que te respondamos.',
+      privacy: 'Lo que escribas le llega al desarrollador por email, a través de Netlify y Resend. Solo se usa para mejorar el juego y responderte.',
+      sending: 'Enviando…', sent: 'Enviado. ¡Gracias!', empty: 'Escribe antes un mensaje.', badEmail: 'Ese email no parece correcto. Corrígelo o déjalo vacío.',
+      limited: 'Demasiados mensajes seguidos. Espera un minuto y vuelve a intentarlo.', failed: 'No se ha podido enviar. Tu texto sigue aquí: inténtalo de nuevo en un momento.'
+    },
+    de: {
+      title: 'Feedback', optional: '(optional)', send: 'Senden',
+      intro: 'Danke, dass du Starfall Rising testest! Erzähl uns, was nicht funktioniert hat, was zu schwer oder zu leicht war und was du ändern würdest.',
+      category: 'Worum geht es?', bug: 'Etwas funktioniert nicht', difficulty: 'Schwierigkeit', idea: 'Eine Idee', other: 'Etwas anderes',
+      message: 'Deine Nachricht', messageHint: 'Bei einem Fehler: Was hast du gemacht und was ist passiert? Du kannst in jeder Sprache schreiben.',
+      device: 'Handy und Spielversion', email: 'Deine E-Mail', emailHint: 'Nur, wenn du eine Antwort möchtest.',
+      privacy: 'Deine Nachricht erreicht den Entwickler per E-Mail über Netlify und Resend. Sie wird nur genutzt, um das Spiel zu verbessern und dir zu antworten.',
+      sending: 'Wird gesendet…', sent: 'Gesendet. Vielen Dank!', empty: 'Schreib zuerst eine Nachricht.', badEmail: 'Diese E-Mail scheint nicht zu stimmen. Korrigiere sie oder lass das Feld leer.',
+      limited: 'Zu viele Nachrichten hintereinander. Warte eine Minute und versuch es noch einmal.', failed: 'Senden fehlgeschlagen. Dein Text ist noch da: Versuch es gleich noch einmal.'
+    },
+    fr: {
+      title: 'Commentaires', optional: '(facultatif)', send: 'Envoyer',
+      intro: 'Merci de tester Starfall Rising ! Dis-nous ce qui n’a pas marché, ce qui t’a semblé trop dur ou trop facile, et ce que tu changerais.',
+      category: 'De quoi s’agit-il ?', bug: 'Quelque chose ne marche pas', difficulty: 'Difficulté', idea: 'Une idée', other: 'Autre chose',
+      message: 'Ton message', messageHint: 'Pour un bug : que faisais-tu et que s’est-il passé ? Tu peux écrire dans n’importe quelle langue.',
+      device: 'Téléphone et version du jeu', email: 'Ton e-mail', emailHint: 'Seulement si tu veux une réponse.',
+      privacy: 'Ton message arrive au développeur par e-mail, via Netlify et Resend. Il sert uniquement à améliorer le jeu et à te répondre.',
+      sending: 'Envoi…', sent: 'Envoyé. Merci !', empty: 'Écris d’abord un message.', badEmail: 'Cet e-mail ne semble pas correct. Corrige-le ou laisse le champ vide.',
+      limited: 'Trop de messages d’affilée. Attends une minute et réessaie.', failed: 'L’envoi a échoué. Ton texte est toujours là : réessaie dans un instant.'
+    },
+    pt: {
+      title: 'Comentários', optional: '(opcional)', send: 'Enviar',
+      intro: 'Obrigado por testar Starfall Rising! Conte o que deu errado, o que pareceu difícil ou fácil demais e o que você mudaria.',
+      category: 'Sobre o que é?', bug: 'Algo não funciona', difficulty: 'Dificuldade', idea: 'Uma ideia', other: 'Outra coisa',
+      message: 'Sua mensagem', messageHint: 'Se for um erro: o que você estava fazendo e o que aconteceu? Pode escrever em qualquer idioma.',
+      device: 'Celular e versão do jogo', email: 'Seu e-mail', emailHint: 'Só se quiser uma resposta.',
+      privacy: 'O que você escreve chega ao desenvolvedor por e-mail, através da Netlify e da Resend. Só é usado para melhorar o jogo e responder a você.',
+      sending: 'Enviando…', sent: 'Enviado. Obrigado!', empty: 'Escreva uma mensagem primeiro.', badEmail: 'Esse e-mail não parece correto. Corrija ou deixe em branco.',
+      limited: 'Muitas mensagens seguidas. Espere um minuto e tente de novo.', failed: 'Não foi possível enviar. Seu texto continua aqui: tente de novo em instantes.'
+    },
+    ru: {
+      title: 'Отзывы', optional: '(необязательно)', send: 'Отправить',
+      intro: 'Спасибо, что тестируете Starfall Rising! Расскажите, что сломалось, что показалось слишком сложным или лёгким и что бы вы изменили.',
+      category: 'О чём сообщение?', bug: 'Что-то не работает', difficulty: 'Сложность', idea: 'Идея', other: 'Другое',
+      message: 'Ваше сообщение', messageHint: 'Если это ошибка: что вы делали и что произошло? Можно писать на любом языке.',
+      device: 'Телефон и версия игры', email: 'Ваш email', emailHint: 'Только если вы хотите получить ответ.',
+      privacy: 'Сообщение придёт разработчику по электронной почте через Netlify и Resend. Оно используется только для улучшения игры и ответа вам.',
+      sending: 'Отправка…', sent: 'Отправлено. Спасибо!', empty: 'Сначала напишите сообщение.', badEmail: 'Похоже, в адресе ошибка. Исправьте его или оставьте поле пустым.',
+      limited: 'Слишком много сообщений подряд. Подождите минуту и попробуйте снова.', failed: 'Не удалось отправить. Ваш текст сохранён на странице: попробуйте ещё раз чуть позже.'
+    },
+    zh: {
+      title: '反馈', optional: '（选填）', send: '发送',
+      intro: '感谢你测试 Starfall Rising！告诉我们哪里出了问题、哪里太难或太简单，以及你想改变什么。',
+      category: '关于什么？', bug: '出现问题', difficulty: '难度', idea: '建议', other: '其他',
+      message: '你的留言', messageHint: '如果是错误：你当时在做什么，发生了什么？可以使用任何语言。',
+      device: '手机型号和游戏版本', email: '你的邮箱', emailHint: '仅在你希望收到回复时填写。',
+      privacy: '你填写的内容会通过 Netlify 和 Resend 以邮件形式发送给开发者，仅用于改进游戏和回复你。',
+      sending: '正在发送…', sent: '已发送，谢谢！', empty: '请先填写留言。', badEmail: '邮箱格式似乎不正确，请修改或留空。',
+      limited: '连续发送的消息过多，请等一分钟再试。', failed: '发送失败。你的内容还在这里，请稍后再试。'
+    },
+    ja: {
+      title: 'フィードバック', optional: '（任意）', send: '送信',
+      intro: 'Starfall Rising のテストにご協力いただきありがとうございます！不具合、難しすぎた・簡単すぎたところ、変えてほしいところを教えてください。',
+      category: '内容の種類', bug: '不具合', difficulty: '難易度', idea: 'アイデア', other: 'その他',
+      message: 'メッセージ', messageHint: '不具合の場合：何をしていて、何が起きましたか？どの言語で書いても大丈夫です。',
+      device: '機種とゲームのバージョン', email: 'メールアドレス', emailHint: '返信が必要な場合のみ入力してください。',
+      privacy: '入力内容は Netlify と Resend を通じて開発者にメールで届きます。ゲームの改善と返信のためだけに使います。',
+      sending: '送信中…', sent: '送信しました。ありがとうございます！', empty: '先にメッセージを入力してください。', badEmail: 'メールアドレスが正しくないようです。修正するか、空欄にしてください。',
+      limited: '続けて送信しすぎています。1分待ってからもう一度お試しください。', failed: '送信できませんでした。入力内容は残っています。少し待ってからもう一度お試しください。'
+    },
+    ko: {
+      title: '피드백', optional: '(선택)', send: '보내기',
+      intro: 'Starfall Rising을 테스트해 주셔서 감사합니다! 문제가 있었던 점, 너무 어렵거나 쉬웠던 점, 바꾸고 싶은 점을 알려 주세요.',
+      category: '어떤 내용인가요?', bug: '문제 발생', difficulty: '난이도', idea: '아이디어', other: '기타',
+      message: '메시지', messageHint: '오류라면 무엇을 하던 중이었고 어떤 일이 있었나요? 어떤 언어로 쓰셔도 됩니다.',
+      device: '휴대폰 기종과 게임 버전', email: '이메일', emailHint: '답장을 원하실 때만 입력하세요.',
+      privacy: '작성하신 내용은 Netlify와 Resend를 통해 개발자에게 이메일로 전달되며, 게임 개선과 답장에만 사용됩니다.',
+      sending: '보내는 중…', sent: '보냈습니다. 감사합니다!', empty: '메시지를 먼저 입력해 주세요.', badEmail: '이메일 주소가 올바르지 않은 것 같습니다. 고치거나 비워 두세요.',
+      limited: '연속으로 너무 많이 보냈습니다. 1분 뒤에 다시 시도해 주세요.', failed: '보내지 못했습니다. 작성한 내용은 그대로 있으니 잠시 후 다시 시도해 주세요.'
+    }
+  };
+
+  // Error codes of the function, to the text that says what to do about them.
+  var ERRORS = { invalid_message: 'empty', invalid_email: 'badEmail', rate_limited: 'limited' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = 'en', shown = null, openedAt = Date.now();
+
+  function pickLang() {
+    var wanted = [new URLSearchParams(location.search).get('lang')].concat(navigator.languages || [navigator.language]);
+    for (var i = 0; i < wanted.length; i++) {
+      var code = (wanted[i] || '').toLowerCase().split(/[-_]/)[0];
+      if (Object.prototype.hasOwnProperty.call(T, code)) return code;
+    }
+    return 'en';
+  }
+  function setLang(code) {
+    lang = code;
+    document.documentElement.lang = code;
+    $('lang').value = code;
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[code][el.dataset.t]; });
+    if (shown) show(shown.kind, shown.key);
+  }
+  function show(kind, key) {
+    shown = { kind: kind, key: key };
+    $('status').className = 'status ' + kind;
+    $('status').textContent = T[lang][key];
+  }
+
+  $('lang').addEventListener('change', function () { setLang(this.value); });
+  setLang(pickLang());
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var message = $('message').value.trim(), email = $('email').value.trim();
+    if (!message) { show('bad', 'empty'); $('message').focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('bad', 'badEmail'); $('email').focus(); return; }
+    $('send').disabled = true;
+    show('', 'sending');
+    // As text/plain, so the browser needs no CORS preflight.
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        category: $('category').value, message: message, email: email, device: $('device').value.trim(),
+        lang: lang, website: $('website').value, elapsed: Date.now() - openedAt
+      })
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (res.ok && data.ok) { $('message').value = ''; show('ok', 'sent'); }
+        else show('bad', ERRORS[data.error] || 'failed');
+      });
+    }).catch(function () { show('bad', 'failed'); })
+      .then(function () { $('send').disabled = false; });
+  });
+</script>
+</body>
+</html>

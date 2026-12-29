@@ -1,0 +1,4 @@
+# Only the feedback function runs here; the site itself is GitHub Pages.
+[build]
+  publish = "netlify/public"
+  functions = "netlify/functions"
